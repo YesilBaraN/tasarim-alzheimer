@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -442,28 +443,40 @@ def liste_oku(yol: Path) -> set[str]:
     return {Path(x.strip()).name for x in yol.read_text(encoding="utf-8").splitlines() if x.strip()}
 
 
-def toplu(girdi_klasor: Path, cikti_klasor: Path, liste: Path | None = None, **kw) -> list[dict]:
+# ADNI katılımcı kimliği (PTID, ör. 123_S_4567) dosya adında geçer. Sözleşme kişi düzeyinde verinin
+# yayılmasını ve yapay zekâ araçlarına verilmesini yasaklıyor; ekrana basılan ad kopyala-yapıştırla
+# kolayca dışarı gider. Böyle bir ad görülürse çıktı kendiliğinden sessizleşir.
+KIMLIK = re.compile(r"\d{3}_S_\d{4}")
+
+
+def toplu(girdi_klasor: Path, cikti_klasor: Path, liste: Path | None = None, sessiz: bool = False,
+          **kw) -> list[dict]:
     dosyalar = sorted(list(Path(girdi_klasor).rglob("*.nii.gz")) + list(Path(girdi_klasor).rglob("*.nii")))
     if liste is not None:
         istenen = liste_oku(liste)
         once = len(dosyalar)
         dosyalar = [d for d in dosyalar if d.name in istenen]
         bulunamayan = istenen - {d.name for d in dosyalar}
+        gizle = sessiz or any(KIMLIK.search(str(x)) for x in istenen)
         print(f"liste süzgeci: {once} dosyadan {len(dosyalar)} tanesi işlenecek"
-              + (f"; listede olup klasörde bulunamayan {len(bulunamayan)}: {sorted(bulunamayan)[:5]}"
-                 if bulunamayan else ""))
+              + (f"; listede olup klasörde bulunamayan {len(bulunamayan)}"
+                 + ("" if gizle else f": {sorted(bulunamayan)[:5]}") if bulunamayan else ""))
     sablon = sablon_getir() if kw.get("kayit", "sitk") != "yok" else None
+    if not sessiz and any(KIMLIK.search(str(d)) for d in dosyalar):
+        sessiz = True
+        print("dosya adlarında katılımcı kimliği var → sessiz mod: ekrana ad basılmayacak")
     sonuc = []
     for i, d in enumerate(dosyalar, 1):
         ad = d.name.replace(".nii.gz", "").replace(".nii", "")
         if (Path(cikti_klasor) / f"{ad}.npy").exists():
-            print(f"[{i}/{len(dosyalar)}] atlandı (var): {ad}"); continue
+            print(f"[{i}/{len(dosyalar)}] atlandı (var)" + ("" if sessiz else f": {ad}")); continue
         try:
             m = hacmi_isle(d, cikti_klasor, ad, sablon=sablon, **kw)
-            print(f"[{i}/{len(dosyalar)}] {ad}: {m['toplam_sn']} sn, uyarı={m['uyarilar'] or '-'}")
+            print(f"[{i}/{len(dosyalar)}]" + ("" if sessiz else f" {ad}:") + f" {m['toplam_sn']} sn, uyarı={m['uyarilar'] or '-'}")
             sonuc.append(m)
         except Exception as e:  # tek hacim hatası toplu işi durdurmaz; kayda geçer
-            print(f"[{i}/{len(dosyalar)}] HATA {ad}: {e}", file=sys.stderr)
+            ayrinti = f"({type(e).__name__}) — ayrıntı yerel _toplu_ozet.json dosyasında" if sessiz else f"{ad}: {e}"
+            print(f"[{i}/{len(dosyalar)}] HATA {ayrinti}", file=sys.stderr)
             sonuc.append({"ad": ad, "hata": str(e)})
     (Path(cikti_klasor) / "_toplu_ozet.json").write_text(json.dumps(sonuc, ensure_ascii=False, indent=1), encoding="utf-8")
     return sonuc
@@ -483,13 +496,22 @@ def main(argv=None):
     p.add_argument("--kayit", choices=["sitk", "ants", "yok"], default="sitk")
     p.add_argument("--cihaz", default="cpu")
     p.add_argument("--nii", action="store_true")
+    p.add_argument("--sessiz", action="store_true", help="ekrana dosya adı basma (ADNI adlarında kendiliğinden açılır)")
     a = p.parse_args(argv)
     kw = dict(boyut=a.boyut, kafatasi=a.kafatasi, kayit=a.kayit, cihaz=a.cihaz, nii_yaz=a.nii)
     if a.toplu:
-        toplu(Path(a.girdi), Path(a.cikti), liste=Path(a.liste) if a.liste else None, **kw)
+        toplu(Path(a.girdi), Path(a.cikti), liste=Path(a.liste) if a.liste else None, sessiz=a.sessiz, **kw)
     else:
         ad = a.ad or Path(a.girdi).name.split(".")[0]
-        m = hacmi_isle(Path(a.girdi), Path(a.cikti), ad, **kw)
+        sessiz = a.sessiz or bool(KIMLIK.search(a.girdi) or KIMLIK.search(ad))
+        try:
+            m = hacmi_isle(Path(a.girdi), Path(a.cikti), ad, **kw)
+        except Exception as e:
+            if sessiz:
+                raise SystemExit(f"HATA ({type(e).__name__}) — ayrıntı için dosyayı yerelde inceleyin") from None
+            raise
+        if sessiz:
+            m = {k: m[k] for k in ("toplam_sn", "uyarilar", "maske_hacmi_cm3") if k in m}
         print(json.dumps(m, ensure_ascii=False, indent=1))
 
 

@@ -43,3 +43,14 @@ veri/bolme/*_test.csv
 
 # CI gecici cikti klasoru
 ci_cikti/
+
+# ADNI: kişi düzeyinde HİÇBİR dosya girmez (bölme haritası dahil). Başvuruda "herkese açık depoya
+# yüklenmeyecek" taahhüdü var. Yukarıdaki istisnaları ezsin diye bu kurallar dosyanın SONUNDA durmalı.
+# Veri setlerini "adni" ile başlayan adlarla kaydedin (adni_15t, adni_3t).
+veri/**/adni*.csv
+veri/**/ADNI*.csv
+veri/**/adni*.tsv
+veri/**/adni*.json
+veri/**/adni*/
+*ADNIMERGE*
+*[0-9][0-9][0-9]_S_[0-9][0-9][0-9][0-9]*

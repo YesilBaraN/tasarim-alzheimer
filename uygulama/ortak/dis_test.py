@@ -64,8 +64,9 @@ def tek_dis_test(model_klasor: str, ckpt: Path, dis_set: str, etiket_csv: Path, 
     if kaynak_denekler:
         kesisim = kaynak_denekler & set(df["denek_id"].astype(str))
         if kesisim:
-            raise SystemExit(f"K4 TRANSFER SIZINTISI: kaynak setin {len(kesisim)} deneği hedef sette de var "
-                             f"(ör. {sorted(kesisim)[:5]}). Dış test geçersiz.")
+            # Kimlikler bilerek basılmıyor (ADNI: kişi düzeyinde veri kopyalanıp yayılmasın).
+            raise SystemExit(f"K4 TRANSFER SIZINTISI: kaynak setin {len(kesisim)} deneği hedef sette de var. "
+                             f"Dış test geçersiz. ADNI için: bolme.py etiket-adni --haric <kaynak_etiket.csv>")
 
     model = egit.model_olustur(model_klasor, v, veri.sinif_sayisi(gorev), boyut, agirlik=None)
     model.load_state_dict(d["model"])

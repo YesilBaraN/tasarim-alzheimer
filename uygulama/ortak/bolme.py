@@ -35,28 +35,47 @@ for _akis in (sys.stdout, sys.stderr):
 DX_ADNI = {"CN": 0, "SMC": None, "EMCI": 1, "LMCI": 1, "MCI": 1, "AD": 2, "Dementia": 2}
 
 
-def etiket_adni(adnimerge: Path, islenmis: Path, cikti: Path) -> pd.DataFrame:
+def etiket_adni(adnimerge: Path, islenmis: Path, cikti: Path, haric: list[Path] | None = None) -> pd.DataFrame:
+    """ADNIMERGE + işlenmiş klasör → etiket CSV (başlangıç ziyareti, denek başına tek satır).
+
+    `haric`: bu etiket CSV'lerinde geçen denekler ALINMAZ. 1.5T'de eğitip 3T'de dış test yaparken
+    gerekli: ADNI'de aynı kişinin hem 1.5T hem 3T taraması olabiliyor ve o kişi test kümesinde kalırsa
+    "dış test" aslında eğitimde görülen kişiyi ölçer (PROTOKOL K4).
+
+    Ekrana katılımcı kimliği BASILMAZ, yalnız sayılar: ADNI sözleşmesi kişi düzeyinde verinin yapay
+    zekâ araçlarına ve üçüncü taraflara gitmesini yasaklıyor, kopyalanan çıktı bunun en kolay yolu.
+    """
+    haric_kume: set[str] = set()
+    for h in haric or []:
+        haric_kume |= set(pd.read_csv(h)["denek_id"].astype(str))
     df = pd.read_csv(adnimerge, low_memory=False)
     bl = df[df["VISCODE"] == "bl"].copy()
     bl["sinif"] = bl["DX_bl"].map(DX_ADNI)
     bl = bl.dropna(subset=["sinif"])
-    satirlar, belirsiz = [], []
+    satirlar, belirsiz, cikarilan = [], 0, 0
     for _, r in bl.iterrows():
         rid = int(r["RID"]); ptid = str(r["PTID"])
         adaylar = sorted(Path(islenmis).glob(f"*{ptid}*.npy")) or sorted(Path(islenmis).glob(f"{rid}.npy"))
         if not adaylar:
             continue
+        if f"RID{rid}" in haric_kume:
+            cikarilan += 1
+            continue
         if len(adaylar) > 1:  # başlangıç dışı tarama karışmasın: seçim belirli (sıralı ilk) ama uyarılır
-            belirsiz.append(f"RID{rid}: {[d.name for d in adaylar]}")
+            belirsiz += 1
         satirlar.append({"denek_id": f"RID{rid}", "dosya": adaylar[0].name, "sinif": int(r["sinif"]),
                          "yas": r.get("AGE", np.nan), "cinsiyet": r.get("PTGENDER", "")})
-    out = pd.DataFrame(satirlar).drop_duplicates("denek_id")
+    out = pd.DataFrame(satirlar, columns=["denek_id", "dosya", "sinif", "yas", "cinsiyet"]).drop_duplicates("denek_id")
+    Path(cikti).parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(cikti, index=False)
     print(f"ADNI etiket: {len(out)} denek → {out['sinif'].value_counts().sort_index().to_dict()}  (0 NC, 1 MCI, 2 AD)")
+    if haric:
+        print(f"  hariç tutulan: {cikarilan} denek (verilen etiket dosyalarında zaten var)")
     if belirsiz:
-        print(f"UYARI {len(belirsiz)} denekte birden fazla .npy eşleşti; sıralı ilki alındı — başlangıç taraması mı, bak:")
-        for s in belirsiz[:10]:
-            print("  ", s)
+        print(f"UYARI {belirsiz} denekte birden fazla .npy eşleşti; sıralı ilki alındı — "
+              f"başlangıç taraması olduğunu yerelde kontrol edin")
+    if out.empty:
+        print("UYARI hiç denek eşleşmedi: işlenmiş dosya adlarında PTID geçmeli, klasör doğru mu?")
     return out
 
 
@@ -343,9 +362,9 @@ def bol(etiket: Path, set_adi: str, cikti: Path, test_oran: float = 0.15, kat: i
         d.iloc[dogrulama_idx, d.columns.get_loc("bolum")] = "dogrulama"
         d.to_csv(cikti / f"{set_adi}_kat{k}.csv", index=False)
         harita += [{"denek_id": t.denek_id, "bolum": t.bolum, "kat": k} for t in d.itertuples()]
-    # Paylaşılabilir bölme haritası: yalnız denek kimliği + kat/bölüm — tanı, yaş, cinsiyet YOK.
-    # ADNI DUA klinik veriyi üçüncü tarafa dağıtmayı yasaklar; tekrarlanabilirlik için bölme bilgisi yeterli
-    # (clinicadl de bölmeleri böyle yayımlar). Depoya giren dosya BUDUR; klinik sütunlu CSV'ler yerelde kalır.
+    # Bölme haritası: yalnız denek kimliği + kat/bölüm — tanı, yaş, cinsiyet YOK.
+    # ADNI İSTİSNA: sözleşme kişi düzeyinde verinin yeniden dağıtımını yasaklıyor; katılımcı kimliği de
+    # buna dahil sayılır, ADNI haritası depoya girmez. İzin veren setlerde (ör. CC0) harita paylaşılabilir.
     harita_yolu = cikti / f"{set_adi}_bolme_haritasi.csv"
     pd.DataFrame(harita).to_csv(harita_yolu, index=False)
     print(f"{set_adi}: test {len(test)} denek, CV {len(kalan)} denek, {kat} kat → {cikti}"
@@ -353,7 +372,11 @@ def bol(etiket: Path, set_adi: str, cikti: Path, test_oran: float = 0.15, kat: i
     if "kaynak" in df.columns and df["kaynak"].nunique() > 1:
         print("  kohort × sınıf (tüm set):")
         print(pd.crosstab(df["kaynak"], df["sinif"]).to_string())
-    print(f"  depoya girecek paylaşılabilir harita (klinik sütun yok): {harita_yolu.name}")
+    adni = set_adi.lower().startswith("adni") or df["denek_id"].astype(str).str.fullmatch(r"RID\d+").any()
+    if adni:      # ADNI: kişi düzeyinde hiçbir dosya paylaşılmaz (.gitignore da dışlar)
+        print(f"  ADNI bölme haritası YERELDE kalır, depoya GİRMEZ: {harita_yolu.name}")
+    else:
+        print(f"  depoya girecek paylaşılabilir harita (klinik sütun yok): {harita_yolu.name}")
     dogrula(set_adi, cikti)
 
 
@@ -380,6 +403,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="komut", required=True)
     a = s.add_parser("etiket-adni"); a.add_argument("--adnimerge", required=True); a.add_argument("--islenmis", required=True); a.add_argument("--cikti", required=True)
+    a.add_argument("--haric", nargs="+", default=None, help="bu etiket CSV'lerindeki denekleri alma (dış test için)")
     o = s.add_parser("etiket-oasis"); o.add_argument("--csv", required=True); o.add_argument("--islenmis", required=True); o.add_argument("--cikti", required=True); o.add_argument("--min_yas", type=int, default=60)
     bd = s.add_parser("etiket-bids"); bd.add_argument("--katilimcilar", required=True); bd.add_argument("--veri", required=True); bd.add_argument("--cikti", required=True); bd.add_argument("--sutun", default=None); bd.add_argument("--kaynak", default=None)
     rd = s.add_parser("etiket-radiata"); rd.add_argument("--metadata", required=True); rd.add_argument("--veri", required=True)
@@ -389,7 +413,7 @@ def main():
     b = s.add_parser("bol"); b.add_argument("--etiket", required=True); b.add_argument("--set", required=True); b.add_argument("--cikti", default="veri/bolme"); b.add_argument("--test_oran", type=float, default=0.15); b.add_argument("--kat", type=int, default=5); b.add_argument("--tohum", type=int, default=2026)
     d = s.add_parser("dogrula"); d.add_argument("--set", required=True); d.add_argument("--bolme", default="veri/bolme")
     x = p.parse_args()
-    if x.komut == "etiket-adni": etiket_adni(Path(x.adnimerge), Path(x.islenmis), Path(x.cikti))
+    if x.komut == "etiket-adni": etiket_adni(Path(x.adnimerge), Path(x.islenmis), Path(x.cikti), [Path(h) for h in x.haric] if x.haric else None)
     elif x.komut == "etiket-oasis": etiket_oasis(Path(x.csv), Path(x.islenmis), Path(x.cikti), x.min_yas)
     elif x.komut == "etiket-bids": etiket_bids(Path(x.katilimcilar), Path(x.veri), Path(x.cikti), x.sutun, x.kaynak)
     elif x.komut == "etiket-radiata": etiket_radiata(Path(x.metadata), Path(x.veri), Path(x.cikti), x.kohort, x.min_yas, x.max_iqr)
