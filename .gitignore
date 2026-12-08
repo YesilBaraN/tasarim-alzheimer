@@ -54,3 +54,7 @@ veri/**/adni*.json
 veri/**/adni*/
 *ADNIMERGE*
 *[0-9][0-9][0-9]_S_[0-9][0-9][0-9][0-9]*
+veri/DXSUM*.csv
+veri/DATADIC*.csv
+veri/ADNIMERGE2/
+catboost_info/
