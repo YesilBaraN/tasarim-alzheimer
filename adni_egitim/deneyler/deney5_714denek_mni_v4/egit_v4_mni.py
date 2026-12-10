@@ -40,12 +40,12 @@ for _akis in (sys.stdout, sys.stderr):
     except Exception:
         pass
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = Path(__file__).resolve().parents[3]
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from adni_egitim.bolme_ve_veri import _uc_boyut_cutout, _uc_boyut_otele  # noqa: E402
-from adni_egitim.modeller_v4 import (  # noqa: E402
+from adni_egitim.ortak.bolme_ve_veri import _uc_boyut_cutout, _uc_boyut_otele  # noqa: E402
+from adni_egitim.ortak.modeller_v4 import (  # noqa: E402
     HibritMNI25DModeli,
     ModelEMA,
     SiralamaDestekliKayip,

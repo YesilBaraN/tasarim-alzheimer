@@ -40,17 +40,17 @@ for _akis in (sys.stdout, sys.stderr):
     except Exception:
         pass
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = Path(__file__).resolve().parents[3]
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from adni_egitim.bolme_ve_veri import (  # noqa: E402
+from adni_egitim.ortak.bolme_ve_veri import (  # noqa: E402
     bolme_olustur,
     gorev_etiket_haritasi,
     ramden_yukle,
     yukleyici_olustur,
 )
-from adni_egitim.modeller import (  # noqa: E402
+from adni_egitim.ortak.modeller import (  # noqa: E402
     DilimDikkat25DModeli,
     SiniflandirmaBasligi,
     bolgesel_ozellik_cikar,

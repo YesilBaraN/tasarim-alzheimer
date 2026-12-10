@@ -36,11 +36,11 @@ for _akis in (sys.stdout, sys.stderr):
     except Exception:
         pass
 
-KOK = Path(__file__).resolve().parents[1]
+KOK = Path(__file__).resolve().parents[3]
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from adni_egitim.dicom_onisle import (  # noqa: E402
+from adni_egitim.ortak.dicom_onisle import (  # noqa: E402
     _otsu_esik,
     dicom_serisi_yukle,
     kanonik_yone_cevir,

@@ -1,5 +1,13 @@
 # ADNI 3B T1 sMRI Eğitim ve Değerlendirme Hattı (`adni_egitim`)
 
+## Zorunlu Deney, Klasör ve Loglama Politikası
+- Her yeni deney veya çalışma için hem **`adni_egitim/deneyler/deney<N>_<kisa_aciklama>/`** (ön işleme, etiketleme, eğitim, analiz betikleri) hem de **`adni_egitim/cikti/deney<N>_<kisa_aciklama>/`** (ağırlıklar, kayıtlar, grafikler, raporlar) şeklinde ayrı klasör açılır.
+- Paylaşılan çekirdek yardımcılar yalnızca **`adni_egitim/ortak/`** altında tutulur; `adni_egitim/` köküne doğrudan yeni `.py` dosyası konulmaz.
+- Mevcut bir deney klasörünün üzerine yazmak yasaktır (yeni eğitim betikleri dolu çıktı klasörünü gördüğünde `--uzerine_yaz` açıkça verilmedikçe hata vererek durur).
+- Her deney klasörü kendi `deney_yapilandirma.json`, `kayitlar/`, `agirliklar/`, `grafikler/`, `karsilastirma_tablosu_*.csv` ve `SONUC_RAPORU_*.md` çıktılarını bağımsız şekilde barındırır.
+- Her tamamlanan deney sonrasında `adni_egitim/cikti/DENEY_INDEKSI.md` dosyasına **eski satırları silmeden** yeni satır eklenir.
+- **Standart Epoch Loglama Kalıbı (`adni_egitim/ortak/ortak_log.py`):** Tüm PyTorch eğitimlerinde hiçbir epoch atlanmadan her epoch sonunda `Train | Val | Test` tüm temel metrikler (`L`, `Acc`, `F1`/`BF1`, `BAcc`, `AUC`, `Gap`, `*EN IYI*`, süre) canlı (`flush=True`) basılır.
+
 Bu modül, `veri/adni_15t_240_dengeli.csv` içinde seçilen 240 tekil ADNI 1.5T deneği (`CN=80, MCI=80, AD=80`) üzerinde doğrudan DICOM'dan başlayarak 7 farklı modeli sızıntısız 5-kat çapraz doğrulama ve %20 kilitli test ile eğitip karşılaştırmak için hazırlanmıştır.
 
 ## Kurulan Boru Hattı
@@ -16,16 +24,20 @@ Bu modül, `veri/adni_15t_240_dengeli.csv` içinde seçilen 240 tekil ADNI 1.5T 
 ## Çalıştırma Komutları (`torchVenv`)
 
 ```powershell
-# 1. Kafa içi ön işleme + QC görseli
-.\torchVenv\Scripts\python.exe adni_egitim\dicom_onisle.py
+# 1. Kafa içi ön işleme + bölme üretimi (ortak çekirdek)
+.\torchVenv\Scripts\python.exe adni_egitim\ortak\dicom_onisle.py
+.\torchVenv\Scripts\python.exe adni_egitim\ortak\bolme_ve_veri.py
 
-# 2. Bölme üretimi
-.\torchVenv\Scripts\python.exe adni_egitim\bolme_ve_veri.py
+# 2. Deney 1-4 (v1-v3) duman testi ve eğitim
+.\torchVenv\Scripts\python.exe adni_egitim\deneyler\deney1_4_temel_v1_v3\duman_testi.py
+.\torchVenv\Scripts\python.exe -u adni_egitim\deneyler\deney1_4_temel_v1_v3\egit_ve_degerlendir.py --gorev uc --epoch 45 --sabir 12
 
-# 3. GPU duman testi
-.\torchVenv\Scripts\python.exe adni_egitim\duman_testi.py
+# 3. Deney 6 longitudinal sMCI/pMCI
+.\torchVenv\Scripts\python.exe adni_egitim\deneyler\deney6_smci_pmci_mni_v4\longitudinal_etiketle.py --ozet_json adni_egitim\cikti\deney6_smci_pmci_mni_v4\kohort_ozeti.json
+.\torchVenv\Scripts\python.exe -u adni_egitim\deneyler\deney6_smci_pmci_mni_v4\egit_v5_longitudinal.py --cikti adni_egitim\cikti\deney6_smci_pmci_mni_v4
 
-# 4. İkili (AD vs CN) ve 3 sınıflı (CN / MCI / AD) canlı epoch loglamalı eğitim
-.\torchVenv\Scripts\python.exe -u adni_egitim\egit_ve_degerlendir.py --gorev ikili --epoch 45 --sabir 12
-.\torchVenv\Scripts\python.exe -u adni_egitim\egit_ve_degerlendir.py --gorev uc --epoch 45 --sabir 12
+# 4. Deney 7 ADNIMERGE2 multimodal, Deney 8 GM+Kovaryat & Deney 9 Nihai Birlesik
+.\torchVenv\Scripts\python.exe -u adni_egitim\deneyler\deney7_adnimerge_multimodal_v5\egit_v6_multimodal.py --cikti adni_egitim\cikti\deney7_adnimerge_multimodal_v5
+.\torchVenv\Scripts\python.exe -u adni_egitim\deneyler\deney8_gm_kovaryat_v6\egit_v7_gm_kovaryat.py --cikti adni_egitim\cikti\deney8_gm_kovaryat_v6
+.\torchVenv\Scripts\python.exe -u adni_egitim\deneyler\deney9_gm_multimodal_v7\egit_v8_gm_multimodal.py --cikti adni_egitim\cikti\deney9_gm_multimodal_v7
 ```
