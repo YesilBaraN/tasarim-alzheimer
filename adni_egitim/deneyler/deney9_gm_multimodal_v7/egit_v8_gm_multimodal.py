@@ -519,7 +519,7 @@ def deney_indeksine_ekle(cikti_kok: Path, en_iyi_mci: pd.Series, en_iyi_3s_k2: p
     klasor_adi = f"`{cikti_kok.name}/`"
     yeni_satir = (
         f"| {klasor_adi} | Nihai Birlesik (`Deney 8 GM+Kovaryat` + `Deney 7 ADNIMERGE2`) | "
-        f"GM+CSF artik + 36 ROI + ADNIMERGE2 + E2E 3ch-MIL FiLM (`sMCI/pMCI`: `{en_iyi_mci['Yontem']}` AUC `{en_iyi_mci['Test_AUC']:.4f}`, "
+        f"GM+CSF artik + 36 ROI + ADNIMERGE2 + E2E 3ch-MIL FiLM (`sMCI/pMCI`: CV ile secilen `{en_iyi_mci['Yontem']}` OOF AUC `{en_iyi_mci['OOF_AUC']:.4f}`, test AUC `{en_iyi_mci['Test_AUC']:.4f}`, "
         f"`3-sinif K2`: `{en_iyi_3s_k2['Yontem']}` F1 `{en_iyi_3s_k2['Test_F1']:.4f}`) | Tamamlandı |"
     )
     satirlar = indeks_yol.read_text(encoding="utf-8").splitlines()
@@ -817,9 +817,10 @@ def main() -> None:
             "| " + " | ".join(str(r[c]) for c in cols) + " |" for _, r in d.iterrows()
         ]
 
-    en_iyi_mci = mci_df_tab.sort_values(["Test_AUC", "OOF_AUC"], ascending=False).iloc[0]
+    # PROTOKOL K2: baslik satiri test skoruna gore degil, capraz dogrulama (OOF) skoruna gore secilir.
+    en_iyi_mci = mci_df_tab.sort_values(["OOF_AUC", "OOF_BAcc"], ascending=False).iloc[0]
     k2_adaylar = uc_df_tab[uc_df_tab["Yontem"].str.contains("K2") & (~uc_df_tab["Yontem"].str.startswith("Yalniz"))]
-    en_iyi_3s_k2 = k2_adaylar.sort_values(["Test_F1", "OOF_BF1"], ascending=False).iloc[0]
+    en_iyi_3s_k2 = k2_adaylar.sort_values(["OOF_BF1", "OOF_AUC"], ascending=False).iloc[0]
 
     md = [
         "# Deney 9 — `Deney 8 (GM+Kovaryat)` + `Deney 7 (ADNIMERGE2)` Nihai Multimodal Raporu",

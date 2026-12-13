@@ -759,7 +759,10 @@ def duman_testi() -> None:
 def cikti_indeksleri_guncelle(v4_ozet_df: pd.DataFrame) -> None:
     cikti_ana = KOK / "adni_egitim" / "cikti"
     indeks_yol = cikti_ana / "DENEY_INDEKSI.md"
-    en_iyi_satir = v4_ozet_df.sort_values("Topluluk_Test_F1", ascending=False).iloc[0]
+    # PROTOKOL K2: baslik satiri test skoruna gore degil, capraz dogrulama (OOF) skoruna gore secilir.
+    # Kalibre / kalibresiz ve super topluluk varyantlari ayni OOF degerini paylasir; kararli siralama
+    # esitlikte tablodaki ILK (kalibresiz) satiri secer, boylece secim kosudan kosuya degismez.
+    en_iyi_satir = v4_ozet_df.sort_values("CV_OOF_BF1", ascending=False, kind="mergesort").iloc[0]
 
     indeks_icerik = f"""# ADNI Eğitim Çıktıları — Deney İndeksi
 

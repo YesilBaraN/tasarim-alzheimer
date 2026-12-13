@@ -621,7 +621,7 @@ def deney_indeksine_ekle(cikti_kok: Path, en_iyi_mci: pd.Series, en_iyi_3s_k2: p
     klasor_adi = f"`{cikti_kok.name}/`"
     yeni_satir = (
         f"| {klasor_adi} | `ADNIMERGE2` Multimodal (`sMCI/pMCI` + `CN/MCI/AD`) | "
-        f"4-katmanli ablasyon + E2E FiLM (`tab=38`) (`sMCI/pMCI`: `{en_iyi_mci['Yontem']}` AUC `{en_iyi_mci['Test_AUC']:.4f}`, "
+        f"4-katmanli ablasyon + E2E FiLM (`tab=38`) (`sMCI/pMCI`: CV ile secilen `{en_iyi_mci['Yontem']}` OOF AUC `{en_iyi_mci['OOF_AUC']:.4f}`, test AUC `{en_iyi_mci['Test_AUC']:.4f}`, "
         f"`3-sinif K2`: F1 `{en_iyi_3s_k2['Test_F1']:.4f}`) | Tamamlandı |"
     )
     satirlar = indeks_yol.read_text(encoding="utf-8").splitlines()
@@ -859,7 +859,8 @@ def main() -> None:
     plt.close(fig)
 
     # En iyi sMCI vs pMCI CM
-    en_iyi_mci = tum_mci_df.sort_values(["Test_AUC", "OOF_AUC"], ascending=False).iloc[0]
+    # PROTOKOL K2: baslik satiri test skoruna gore degil, capraz dogrulama (OOF) skoruna gore secilir.
+    en_iyi_mci = tum_mci_df.sort_values(["OOF_AUC", "OOF_BAcc"], ascending=False).iloc[0]
     cm_mci_info = mci_sakla.get(str(en_iyi_mci["Yontem"]), mci_sakla["K3_Tam_Multimodal"])
     fig, ax = plt.subplots(figsize=(5.0, 4.2))
     sns.heatmap(

@@ -169,8 +169,11 @@ class KovaryatArtikModeli:
     Ridge-OLS ile fit eder ve tum deneklerden cikarir.
     """
 
-    def __init__(self, lam: float = 1.0):
+    def __init__(self, lam: float = 1.0, yalniz_sabit: bool = False):
         self.lam = float(lam)
+        # yalniz_sabit=True: ablasyon kolu. Tasarim matrisi yalniz sabit terimdir; "artik" o zaman
+        # hacimden CN ortalamasini cikarmaktan ibarettir (yas/cinsiyet/TIV/uretici duzeltmesi YOK).
+        self.yalniz_sabit = bool(yalniz_sabit)
         self.tiv_mean = 0.38
         self.tiv_std = 0.03
         self.B: np.ndarray | None = None
@@ -179,6 +182,8 @@ class KovaryatArtikModeli:
         if fit_tiv:
             self.tiv_mean = float(np.mean(tiv_arr))
             self.tiv_std = max(float(np.std(tiv_arr)), 1e-4)
+        if self.yalniz_sabit:
+            return np.ones((len(df), 1), dtype=np.float64)
         age = (pd.to_numeric(df["Age"], errors="coerce").fillna(75.0).to_numpy(dtype=np.float64) - 75.0) / 10.0
         sex = np.array([1.0 if str(s).strip().upper().startswith("M") else 0.0 for s in df["Sex"]], dtype=np.float64)
         tiv = (tiv_arr.astype(np.float64) - self.tiv_mean) / self.tiv_std
@@ -205,11 +210,15 @@ def _kat_kovaryat_hazirla(
     cn_ref_df: pd.DataFrame | None,
     t1_cache: Path,
     gm_cache: Path,
+    kovaryat: bool = True,
 ) -> tuple[dict, dict, dict]:
     """
     Kat ici sizintisiz CN kovaryat artigi uretir:
       - cn_ref_df None ise tr_df icindeki CN denekleriyle fit edilir.
       - cn_ref_df verilmisse (ornegin sMCI/pMCI icin bagimsiz sCN) onunla fit edilir.
+      - kovaryat=False (ablasyon): yas/cinsiyet/TIV/uretici duzeltmesi yapilmaz, yalniz CN ortalamasi
+        cikarilir. Varsayilan (True) onceki davranisla birebir aynidir.
+    Not: `raw_vol` ham hacim degil, z-olceklenmemis ARTIK hacimdir.
     """
     def _topla(df_in: pd.DataFrame):
         vols = np.stack([ram_yukle_gm_v6(t1_cache, gm_cache, str(s))["vol_ds"].astype(np.float32) for s in df_in["Subject ID"]], axis=0)
@@ -229,9 +238,9 @@ def _kat_kovaryat_hazirla(
         cn_v, cn_r, cn_t = tr_v[cn_mask], tr_r[cn_mask], tr_t[cn_mask]
         cn_df_fit = tr_df.loc[cn_mask].reset_index(drop=True)
 
-    km_vol = KovaryatArtikModeli(lam=2.0)
+    km_vol = KovaryatArtikModeli(lam=2.0, yalniz_sabit=not kovaryat)
     km_vol.fit(cn_v.reshape(len(cn_v), -1), cn_df_fit, cn_t)
-    km_roi = KovaryatArtikModeli(lam=2.0)
+    km_roi = KovaryatArtikModeli(lam=2.0, yalniz_sabit=not kovaryat)
     km_roi.fit(cn_r, cn_df_fit, cn_t)
 
     tr_v_res = km_vol.transform(tr_v.reshape(len(tr_v), -1), tr_df, tr_t).reshape(tr_v.shape)
@@ -1162,7 +1171,7 @@ def deney_indeksine_ekle(cikti_kok: Path, en_iyi_mci: pd.Series, en_iyi_3s: pd.S
     yeni_satir = (
         f"| {klasor_adi} | Yalniz-MR GM+Kovaryat (`sCN/cAD`, `sMCI/pMCI`, `CN/MCI/AD`) | "
         f"Bayesyen GMM-MRF + CN kovaryat artigi + VBM-SVM + GMResAtt3D + MIL-3ch "
-        f"(`sMCI/pMCI`: `{en_iyi_mci['Yontem']}` AUC `{en_iyi_mci['Test_AUC']:.4f}`, "
+        f"(`sMCI/pMCI`: CV ile secilen `{en_iyi_mci['Yontem']}` OOF AUC `{en_iyi_mci['OOF_AUC']:.4f}`, test AUC `{en_iyi_mci['Test_AUC']:.4f}`, "
         f"`3-sinif`: `{en_iyi_3s['Yontem']}` F1 `{en_iyi_3s['Test_F1']:.4f}`) | Tamamlandı |"
     )
     satirlar = indeks_yol.read_text(encoding="utf-8").splitlines()
@@ -1409,8 +1418,9 @@ def main() -> None:
             "| " + " | ".join(str(r[c]) for c in cols) + " |" for _, r in d.iterrows()
         ]
 
-    en_iyi_mci = mci_df_tab.sort_values(["Test_AUC", "OOF_AUC"], ascending=False).iloc[0]
-    en_iyi_3s = uc_df_tab.sort_values(["Test_F1", "OOF_BF1"], ascending=False).iloc[0]
+    # PROTOKOL K2: baslik satiri test skoruna gore degil, capraz dogrulama (OOF) skoruna gore secilir.
+    en_iyi_mci = mci_df_tab.sort_values(["OOF_AUC", "OOF_BAcc"], ascending=False).iloc[0]
+    en_iyi_3s = uc_df_tab.sort_values(["OOF_BF1", "OOF_AUC"], ascending=False).iloc[0]
     md = [
         "# Deney 8 — Yalnız-MR Gri Madde (GM) Segmentasyonu ve Kovaryat Artık Raporu",
         "",

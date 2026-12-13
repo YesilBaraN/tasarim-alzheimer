@@ -698,8 +698,9 @@ def deney_indeksine_ekle(cikti_kok: Path, en_iyi_satir: pd.Series) -> None:
     klasor_adi = f"`{cikti_kok.name}/`"
     yeni_satir = (
         f"| {klasor_adi} | Longitudinal (DXSUM): Faz 1 `sCN/cAD` -> hedef `sMCI/pMCI` | "
-        f"v4 MNI + sCN/cAD transfer (en iyi test: `{en_iyi_satir['Yontem']}` "
-        f"AUC `{en_iyi_satir['Test_AUC']:.4f}`, F1 `{en_iyi_satir['Test_F1']:.4f}`) | Tamamlandı |"
+        f"v4 MNI + sCN/cAD transfer (CV ile seçilen: `{en_iyi_satir['Yontem']}` "
+        f"OOF AUC `{en_iyi_satir['OOF_AUC']:.4f}`, test AUC `{en_iyi_satir['Test_AUC']:.4f}`, "
+        f"test F1 `{en_iyi_satir['Test_F1']:.4f}`) | Tamamlandı |"
     )
     if not indeks_yol.exists():
         indeks_yol.write_text(yeni_satir + "\n", encoding="utf-8")
@@ -929,6 +930,18 @@ def main() -> None:
         tr_oof_y = np.concatenate(tr_oof_y_l)
         tr_oof_p = np.concatenate(tr_oof_p_l)
         tr_te_p = np.mean(tr_te_p_l, axis=0)
+
+        # Zero-shot CV tahminleri CV tablosunun satir sirasinda, transfer OOF'u ise kat sirasinda
+        # birlesir. Ikisi toplanmadan once denek kimligiyle hizalanir (Deney 7'deki duzeltmenin aynisi;
+        # hizasiz toplama Harman satirlarinin OOF metrigini ve esigini bozuyordu).
+        _cv_konum = {s: i for i, s in enumerate(mci_df.loc[mci_df["bolum"] == "cv", "Subject ID"].astype(str))}
+        assert len(set(tr_oof_sids)) == len(tr_oof_sids) == len(_cv_konum), "CV'de yinelenen ya da eksik denek kimligi!"
+        kat_sirasi = np.array([_cv_konum[s] for s in tr_oof_sids], dtype=int)
+        assert np.array_equal(np.asarray(zs_cv_y, dtype=int)[kat_sirasi], np.asarray(tr_oof_y, dtype=int)), (
+            "Zero-shot / transfer OOF hizalama hatasi!"
+        )
+        zs_cv_p_kat = np.asarray(zs_cv_p)[kat_sirasi]
+
         tr_esik = val_esik_bul(tr_oof_y, tr_oof_p)
         tr_oof_m = ikili_metrik_hesapla(tr_oof_y, tr_oof_p, esik=tr_esik)
         tr_te_m = ikili_metrik_hesapla(te_y_ref, tr_te_p, esik=tr_esik)
@@ -987,7 +1000,7 @@ def main() -> None:
 
         # Transfer + ZeroShot Harmani
         harman_te_p = 0.65 * tr_te_p + 0.35 * zs_te_p
-        harman_oof_p = 0.65 * tr_oof_p + 0.35 * zs_cv_p
+        harman_oof_p = 0.65 * tr_oof_p + 0.35 * zs_cv_p_kat
         harman_esik = val_esik_bul(tr_oof_y, harman_oof_p)
         harman_oof_m = ikili_metrik_hesapla(tr_oof_y, harman_oof_p, esik=harman_esik)
         harman_te_m = ikili_metrik_hesapla(te_y_ref, harman_te_p, esik=harman_esik)
@@ -1025,6 +1038,7 @@ def main() -> None:
         omurga_havuz[model_adi] = {
             "zs_oof_auc": zs_cv_m["auc"],
             "zs_cv_p": zs_cv_p,
+            "zs_cv_p_kat": zs_cv_p_kat,
             "zs_te_p": zs_te_p,
             "tr_oof_auc": tr_oof_m["auc"],
             "tr_oof_y": tr_oof_y,
@@ -1102,7 +1116,7 @@ def main() -> None:
         oof_tr_ens = sum(wi * omurga_havuz[a]["tr_oof_p"] for wi, a in zip(w_tr, adlar))
         te_tr_ens = sum(wi * omurga_havuz[a]["tr_te_p"] for wi, a in zip(w_tr, adlar))
         te_zs_ens = np.mean([omurga_havuz[a]["zs_te_p"] for a in adlar], axis=0)
-        oof_zs_ens = np.mean([omurga_havuz[a]["zs_cv_p"] for a in adlar], axis=0)
+        oof_zs_ens = np.mean([omurga_havuz[a]["zs_cv_p_kat"] for a in adlar], axis=0)  # kat sirasina hizali
         oof_h = 0.65 * oof_tr_ens + 0.35 * oof_zs_ens
         te_h = 0.65 * te_tr_ens + 0.35 * te_zs_ens
         esik_h = val_esik_bul(omurga_havuz[adlar[0]]["tr_oof_y"], oof_h)
@@ -1143,7 +1157,8 @@ def main() -> None:
     tablo_yol = cikti_kok / "karsilastirma_tablosu_deney6_smci_pmci.csv"
     tablo_df.to_csv(tablo_yol, index=False, encoding="utf-8")
 
-    en_iyi = tablo_df.sort_values(["Test_AUC", "Test_F1"], ascending=False).iloc[0]
+    # PROTOKOL K2: baslik satiri test skoruna gore degil, capraz dogrulama (OOF) skoruna gore secilir.
+    en_iyi = tablo_df.sort_values(["OOF_AUC", "OOF_BAcc"], ascending=False).iloc[0]
 
     # En iyi yontem CM grafigi
     en_iyi_ad = str(en_iyi["Yontem"])
@@ -1175,7 +1190,7 @@ def main() -> None:
         f"- **Tarih / Commit:** `{yapilandirma['tarih']}` | `{yapilandirma['git_commit']}` | `{gpu_ad}`",
         f"- **Faz 1 (Ön-Eğitim):** `sCN` vs `cAD` (`N={len(scn_df)}`, 5-Kat CV, `sMCI/pMCI` ile 0 denek kesişimi)",
         f"- **Faz 2 & 3 (Hedef Görev):** `sMCI` (>=22 ay stabil) vs `pMCI` (AD'ye dönüşen) — CV `N={len(cv_mci_df)}` | Kilitli Test `N={len(te_mci_df)}` (`20 sMCI + 20 pMCI`)",
-        f"- **En İyi Test Sonucu:** `{en_iyi_ad}` — Test AUC=`{en_iyi['Test_AUC']:.4f}`, Test BAcc=`{en_iyi['Test_BAcc']:.4f}`, Test Macro-F1=`{en_iyi['Test_F1']:.4f}`",
+        f"- **Çapraz Doğrulamayla Seçilen Yöntem:** `{en_iyi_ad}` — OOF AUC=`{en_iyi['OOF_AUC']:.4f}`, Test AUC=`{en_iyi['Test_AUC']:.4f}`, Test BAcc=`{en_iyi['Test_BAcc']:.4f}`, Test Macro-F1=`{en_iyi['Test_F1']:.4f}`",
         "",
         "| " + " | ".join(kolonlar) + " |",
         "| " + " | ".join(["---"] * len(kolonlar)) + " |",
