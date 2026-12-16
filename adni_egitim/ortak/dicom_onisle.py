@@ -66,11 +66,88 @@ def _otsu_esik(degerler: np.ndarray) -> float:
     return en_iyi_esik
 
 
+def _multiframe_dicom_yukle(d_yol: str) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, tuple[float, float, float]]:
+    """Enhanced Multi-Frame MR DICOM (tek .dcm, N>=2 frame) dosyasini 3B hacme cevirir."""
+    ds = pydicom.dcmread(d_yol, force=True)
+    arr_3d = ds.pixel_array.astype(np.float32)
+    if arr_3d.ndim != 3:
+        raise ValueError(f"Beklenen 3B multi-frame dizi degil ({arr_3d.shape}): {d_yol}")
+
+    pff = getattr(ds, "PerFrameFunctionalGroupsSequence", None)
+    sff = getattr(ds, "SharedFunctionalGroupsSequence", None)
+    sff0 = sff[0] if (sff and len(sff) > 0) else None
+
+    def _get_pm(fg):
+        if fg is not None and hasattr(fg, "PixelMeasuresSequence") and len(fg.PixelMeasuresSequence) > 0:
+            return fg.PixelMeasuresSequence[0]
+        return None
+
+    pm_shared = _get_pm(sff0)
+    dilimler = []
+    for k in range(arr_3d.shape[0]):
+        fk = pff[k] if (pff and k < len(pff)) else None
+        # ImageOrientationPatient
+        iop_raw = None
+        for src in (fk, sff0):
+            if src is not None and hasattr(src, "PlaneOrientationSequence") and len(src.PlaneOrientationSequence) > 0:
+                iop_raw = src.PlaneOrientationSequence[0].ImageOrientationPatient
+                break
+        if iop_raw is None:
+            iop_raw = getattr(ds, "ImageOrientationPatient", None)
+        # ImagePositionPatient
+        ipp_raw = None
+        if fk is not None and hasattr(fk, "PlanePositionSequence") and len(fk.PlanePositionSequence) > 0:
+            ipp_raw = fk.PlanePositionSequence[0].ImagePositionPatient
+        elif hasattr(ds, "ImagePositionPatient"):
+            ipp_raw = ds.ImagePositionPatient
+        if iop_raw is None or ipp_raw is None:
+            raise ValueError(f"Multi-frame yon/konum eksik (frame {k}): {d_yol}")
+
+        iop = np.array(iop_raw, dtype=np.float64)
+        ipp = np.array(ipp_raw, dtype=np.float64)
+        normal = np.cross(iop[:3], iop[3:6])
+        proj = float(np.dot(ipp, normal))
+
+        pm = _get_pm(fk) or pm_shared
+        px = getattr(pm, "PixelSpacing", getattr(ds, "PixelSpacing", [1.0, 1.0])) if pm is not None else getattr(ds, "PixelSpacing", [1.0, 1.0])
+        row_sp, col_sp = float(px[0]), float(px[1])
+
+        slope = float(getattr(ds, "RescaleSlope", 1.0) or 1.0)
+        intercept = float(getattr(ds, "RescaleIntercept", 0.0) or 0.0)
+        if fk is not None and hasattr(fk, "PixelValueTransformationSequence") and len(fk.PixelValueTransformationSequence) > 0:
+            pvt = fk.PixelValueTransformationSequence[0]
+            slope = float(getattr(pvt, "RescaleSlope", slope) or slope)
+            intercept = float(getattr(pvt, "RescaleIntercept", intercept) or intercept)
+        elif sff0 is not None and hasattr(sff0, "PixelValueTransformationSequence") and len(sff0.PixelValueTransformationSequence) > 0:
+            pvt = sff0.PixelValueTransformationSequence[0]
+            slope = float(getattr(pvt, "RescaleSlope", slope) or slope)
+            intercept = float(getattr(pvt, "RescaleIntercept", intercept) or intercept)
+
+        dilimler.append((proj, ipp, iop, row_sp, col_sp, arr_3d[k] * slope + intercept))
+
+    dilimler.sort(key=lambda x: x[0])
+    vol = np.stack([x[5] for x in dilimler], axis=0).astype(np.float32)
+    iop = dilimler[0][2]
+    ilk_ipp = dilimler[0][1]
+    son_ipp = dilimler[-1][1]
+    projlar = np.array([x[0] for x in dilimler], dtype=np.float64)
+    dz_mm = float(np.median(np.diff(projlar))) if len(dilimler) > 1 else 1.2
+    dy_mm = float(dilimler[0][3])
+    dx_mm = float(dilimler[0][4])
+    spacings = (max(abs(dz_mm), 0.4), max(abs(dy_mm), 0.4), max(abs(dx_mm), 0.4))
+    return vol, iop, ilk_ipp, son_ipp, spacings
+
+
 def dicom_serisi_yukle(seri_klasoru: str | Path) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, tuple[float, float, float]]:
     """DICOM dilimlerini okur; 3B hacim, yönelim ve (dz_mm, dy_mm, dx_mm) aralığını döndürür."""
     dosyalar = sorted(glob.glob(os.path.join(str(seri_klasoru), "*.dcm")))
     if not dosyalar:
         raise FileNotFoundError(f"DICOM bulunamadı: {seri_klasoru}")
+
+    if len(dosyalar) == 1:
+        ds_head = pydicom.dcmread(dosyalar[0], stop_before_pixels=True, force=True)
+        if int(getattr(ds_head, "NumberOfFrames", 1) or 1) >= 2:
+            return _multiframe_dicom_yukle(dosyalar[0])
 
     dilimler = []
     for d_yol in dosyalar:
