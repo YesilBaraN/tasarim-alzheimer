@@ -20,6 +20,7 @@ karsilastirma/kosu_kayitlari/*.pth
 
 # ortam
 .venv/
+torchVenv/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
@@ -58,3 +59,7 @@ veri/DXSUM*.csv
 veri/DATADIC*.csv
 veri/ADNIMERGE2/
 catboost_info/
+
+# makale taslaklari, figurler, LaTeX/Overleaf paketleri ve literatur PDF'leri — yerelde kalir
+makale/
+makale_taslak/

@@ -38,6 +38,8 @@ ADNI veri tabanından T1 ağırlıklı 3B yapısal MRI (sMRI) ve NC / MCI / AD k
 | `karsilastirma/SONUCLAR.md` | Altı modelin sonuç tablosu (şablon) |
 | `karsilastirma/KOSU-PLANI.md` | GPU bütçesi hesabı, indirgenmiş plan, T0–T4 öncelik katmanları, komut sırası |
 | `karsilastirma/tablo_uret.py` | Koşu kayıtları → SONUCLAR satırı; uymayan koşuları ayıklar, taramayı doğrulama üstünden seçer |
+| `adni_egitim/` | ADNI 1.5T + 3.0T uçtan uca eğitim, ablasyon, dış test, XAI ve multimodal deney hattı (`ortak/`, `deneyler/`, `cikti/DENEY_INDEKSI.md`) |
+| `rapor/` | Ders ara raporları (`ARA-RAPOR-1`, `ARA-RAPOR-2`), mimari/use-case diyagramları ve `md_to_docx.py` |
 | `devir/DEVIR-<ad>.md` | Her arkadaşın kendi Claude sohbetine yapıştıracağı devir promptu |
 
 ## Takım: GitHub'dan nasıl devam edilir
@@ -138,7 +140,7 @@ gerekli değil, çünkü write zaten her şeyi kapsıyor.
 Kendi klasörlerin sende: `makaleler/<adın>/`, `uygulama/<adın>_*`. **Ortak dosyalarda (`SUREC.md`, `DEVAM.md`, `KARSILASTIRMA-15.md`, `MAKALE-LISTESI.md`, `rapor/`) yalnız kendi satırını/bölümünü düzenle.** Başkasının satırına dokunma; aynı satırı iki kişi değiştirirse rebase çakışır.
 
 ### Depoya ASLA girmeyecekler
-ADNI/OASIS görüntüleri, `.npy`/`.pth`/`.onnx` dosyaları, klinik sütunlu bölme CSV'leri, `.venv`. `.gitignore` bunları dışlıyor — **`git add -f` ile zorlamayın**, DUA ihlali olur. Veriyi herkes kendi hesabıyla indirir (`veri/VERI-SETI.md`).
+ADNI/OASIS görüntüleri, `.npy`/`.pth`/`.onnx` dosyaları, klinik sütunlu bölme CSV'leri, `.venv`/`torchVenv`, yerel makale taslakları (`makale/`). `.gitignore` bunları dışlıyor — **`git add -f` ile zorlamayın**, DUA ihlali olur. Veriyi herkes kendi hesabıyla indirir (`veri/VERI-SETI.md`).
 
 ### Ortak alanın üç kuralı
 
