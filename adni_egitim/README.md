@@ -8,18 +8,35 @@
 - Her tamamlanan deney sonrasında `adni_egitim/cikti/DENEY_INDEKSI.md` dosyasına **eski satırları silmeden** yeni satır eklenir.
 - **Standart Epoch Loglama Kalıbı (`adni_egitim/ortak/ortak_log.py`):** Tüm PyTorch eğitimlerinde hiçbir epoch atlanmadan her epoch sonunda `Train | Val | Test` tüm temel metrikler (`L`, `Acc`, `F1`/`BF1`, `BAcc`, `AUC`, `Gap`, `*EN IYI*`, süre) canlı (`flush=True`) basılır.
 
-Bu modül, `veri/adni_15t_240_dengeli.csv` içinde seçilen 240 tekil ADNI 1.5T deneği (`CN=80, MCI=80, AD=80`) üzerinde doğrudan DICOM'dan başlayarak 7 farklı modeli sızıntısız 5-kat çapraz doğrulama ve %20 kilitli test ile eğitip karşılaştırmak için hazırlanmıştır.
+Bu modül, ADNI 1.5T ve 3.0T 3B T1 sMRI kohortları (`N=100` başlangıçtan `N=2519` birleşik tam kohorta kadar) üzerinde ön işleme, MNI152 hizalama, Bayesyen GM/CSF segmentasyonu, longitudinal `sMCI/pMCI` kestirimi, `ADNIMERGE2` multimodal / `AT(N)` biyobelirteç füzyonu, bağımsız 3.0T dış testi ve nicel XAI doğrulamasını sızıntısız 5-kat çapraz doğrulama ve kilitli test protokolüyle yürütür. Tüm deneylerin özet tablosu [`cikti/DENEY_INDEKSI.md`](cikti/DENEY_INDEKSI.md) dosyasındadır.
 
-## Kurulan Boru Hattı
-1. **Kafa İçi Beyin Çıkarımı (`dicom_onisle.py`):**
+## Klasör Yapısı
+- **`ortak/`**: DICOM ön işleme, sızıntısız bölme/veri yükleyici, ortak model mimarileri ve değişmez epoch loglama (`ortak_log.py`).
+- **`deneyler/`**: Her deney için izole betik klasörü:
+  - `deney1_4_temel_v1_v3/`: İlk temel 1.5T deneyleri (v1–v3, 100–492 denek).
+  - `deney5_714denek_mni_v4/`: 714 denek MNI152 + Nyúl + Hipokampal MIL (v4).
+  - `deney6_smci_pmci_mni_v4/`: DXSUM longitudinal `sCN/cAD` → `sMCI/pMCI` transferi.
+  - `deney7_adnimerge_multimodal_v5/`: `ADNIMERGE2` katmanlı multimodal füzyon + E2E FiLM.
+  - `deney8_gm_kovaryat_v6/`: Bayesyen GM/CSF + CN kovaryat artığı + VBM-SVM / GMResAtt3D / MIL-3ch.
+  - `deney9_gm_multimodal_v7/`: GM+Kovaryat + ADNIMERGE2 birleşik hat.
+  - `deney10_ablasyon_denetim/`: CV seçimi, eşli anlamlılık testleri, katman ve kovaryat ablasyonları.
+  - `deney10_3t_dis_test/`: Sıfır kesişimli bağımsız 3.0T dış testi (`N=1501` 3-sınıf, `N=356` `sMCI/pMCI`).
+  - `deney11_tam_veri_15t_3t/`: `1.5T + 3.0T` birleşik tam veri (`N=2215`) Yalnız-MR ve multimodal.
+  - `deney12_xai_nicel_dogrulama/`: 3B Grad-CAM, 3B Input×Gradient ve 2.5D MIL/E2E Grad-CAM nicel hipokampal doğrulaması.
+  - `deney13_ileri_yontemler/`: `ComBatCV`, diffeomorfik Jacobian / FreeSurfer referansı, `Cube3D MIL`, `MedicalNet3D` ve `K4 AT(N)` biyobelirteçleri.
+  - `deney14_tam_kohort_ve_teknofest/`: Genişletilmiş tam kohort (`N=2519`), `MedicalNet3D-Sym4Ch`, `ConvNeXt-Tiny 2.5D MIL` ve `mRMR + CatBoost` `K4` füzyonu.
+- **`cikti/`**: Her deneyin bağımsız sonuç raporu, karşılaştırma tabloları, grafikleri ve `DENEY_INDEKSI.md`.
+
+## Kurulan Boru Hattı (Temel Katmanlar)
+1. **Kafa İçi Beyin Çıkarımı (`ortak/dicom_onisle.py`):**
    - `ImageOrientationPatient` + `ImagePositionPatient` ile kanonik `(Axial +S, Row +P, Col +L)` eksen hizalama.
    - En üst kafa kesitinden aşağıya `150 mm` keserek boyun/çene temizliği + `8.0 mm` fiziksel mesafe dönüşümüyle deri/yağ/kafatası soyma + `20 mm` B1 bias alanı düzeltmesi + Z-skor normalizasyonu → `(64, 128, 128)` `float16` `.npy`.
-2. **Sızıntısız Bölme ve RAM Önbellekli Veri Artırma (`bolme_ve_veri.py`):**
-   - İkili (`AD vs CN`: `160` denek) ve 3 sınıflı (`CN / MCI / AD`: `240` denek) görevlerde denek düzeyinde **%20 Kilitli Test** + **5 Katlı Tabakalı CV**.
-3. **7 Model Mimarisi (`modeller.py`):**
-   - `temel_3d_cnn` ve `ozel_3d_cnn` (`GroupNorm` + `SE3D` + `Dropout3d` + `LayerNorm`)
-   - `convnext_tiny`, `efficientnet_b0`, `resnet50` (Tri-Planar Axial+Coronal+Sagittal 2.5D MIL)
-   - `ozel_3d_cnn_lightgbm` ve `ozel_3d_cnn_catboost` (`112` anatomik bölge özelliği + `PCA(24)` derin öznitelik)
+2. **Sızıntısız Bölme ve RAM Önbellekli Veri Artırma (`ortak/bolme_ve_veri.py`):**
+   - Denek düzeyinde kilitli test + 5 katlı tabakalı CV (tüm ön işleme, kovaryat artığı, mRMR seçimi ve kalibrasyon yalnızca eğitim katlarında sığdırılır).
+3. **Model Mimarileri (`ortak/modeller.py`, `ortak/modeller_v4.py` ve `deney13`–`deney14`):**
+   - `VBM-SVM`, `GMResAtt3D`, `MedicalNet3D` / `MedicalNet3D-Sym4Ch` (L-R asimetri 4. kanalı)
+   - `ConvNeXt-Tiny`, `EfficientNet-B0`, `ResNet50` (Tri-Planar Axial+Coronal+Sagittal 2.5D MIL)
+   - Katmanlı multimodal + `AT(N)` füzyon (`CatBoost` / `LightGBM` / `LogReg` + E2E FiLM)
 
 ## Çalıştırma Komutları (`torchVenv`)
 
@@ -40,4 +57,10 @@ Bu modül, `veri/adni_15t_240_dengeli.csv` içinde seçilen 240 tekil ADNI 1.5T 
 .\torchVenv\Scripts\python.exe -u adni_egitim\deneyler\deney7_adnimerge_multimodal_v5\egit_v6_multimodal.py --cikti adni_egitim\cikti\deney7_adnimerge_multimodal_v5
 .\torchVenv\Scripts\python.exe -u adni_egitim\deneyler\deney8_gm_kovaryat_v6\egit_v7_gm_kovaryat.py --cikti adni_egitim\cikti\deney8_gm_kovaryat_v6
 .\torchVenv\Scripts\python.exe -u adni_egitim\deneyler\deney9_gm_multimodal_v7\egit_v8_gm_multimodal.py --cikti adni_egitim\cikti\deney9_gm_multimodal_v7
+
+# 5. Deney 10-14 (3.0T dis test, N=2215/2519 tam kohort, XAI ve K4 AT(N))
+.\torchVenv\Scripts\python.exe -u adni_egitim\deneyler\deney10_3t_dis_test\dis_test_3t.py
+.\torchVenv\Scripts\python.exe -u adni_egitim\deneyler\deney11_tam_veri_15t_3t\egit_v9_tam_yalniz_mr.py
+.\torchVenv\Scripts\python.exe -u adni_egitim\deneyler\deney12_xai_nicel_dogrulama\xai_nicel_dogrula.py
+.\torchVenv\Scripts\python.exe -u adni_egitim\deneyler\deney14_tam_kohort_ve_teknofest\egit_hibrit_catboost_k4.py
 ```
