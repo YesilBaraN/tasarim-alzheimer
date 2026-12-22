@@ -1,0 +1,5 @@
+gorev,model,oof_f1,oof_auc,oof_bacc,test_f1,test_auc,test_bacc
+scn_cad,VBM_V3_KovArtik_ROI60,0.8604,0.9292,0.8672,,,
+uc_sinif,VBM_V3_KovArtik_ROI60,0.57,0.7202,0.5648,0.4874,0.6971,0.48
+smci_pmci,VBM_V3_KovArtik_ROI60,0.6536,0.6811,0.6545,0.6081,0.7032,0.61
+smci_pmci,VBM_V3_ZeroShot_sCN_cAD,0.7121,0.7504,0.7121,0.66,0.6888,0.66

@@ -1,0 +1,7 @@
+gorev,model,oof_f1,oof_auc,oof_bacc,test_f1,test_auc,test_bacc
+smci_pmci,ConvNeXt_ZeroShot_sCN_cAD_TTA,0.7101,0.7645,0.7101,0.6989,0.6992,0.7
+smci_pmci,MedNet3D_ZeroShot_sCN_cAD_TTA,0.7035,0.7498,0.7045,0.64,0.64,0.64
+smci_pmci,ConvNeXt_Direct_TTA,0.6736,0.7035,0.6745,0.6457,0.7104,0.65
+smci_pmci,MedNet3D_Direct_TTA,0.6051,0.6273,0.6052,0.6081,0.6868,0.61
+uc_sinif,ConvNeXt_Direct_TTA,0.5756,0.7147,0.5823,0.5961,0.7683,0.6
+uc_sinif,MedNet3D_Direct_TTA,0.5259,0.6704,0.5301,0.5109,0.7114,0.52

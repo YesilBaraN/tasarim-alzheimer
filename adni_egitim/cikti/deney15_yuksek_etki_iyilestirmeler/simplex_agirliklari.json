@@ -1,0 +1,15 @@
+{
+  "smci_pmci": {
+    "ConvNeXt_TTA": 0.0506,
+    "MedNet3D_TTA": 0.1663,
+    "VBM_V3": 0.0007,
+    "ConvNeXt_ZS": 0.3371,
+    "MedNet3D_ZS": 0.1729,
+    "VBM_V3_ZS": 0.2724
+  },
+  "uc_sinif": {
+    "ConvNeXt_TTA": 0.4913,
+    "MedNet3D_TTA": 0.1296,
+    "VBM_V3": 0.3791
+  }
+}

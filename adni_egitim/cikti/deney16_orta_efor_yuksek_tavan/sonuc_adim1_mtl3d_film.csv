@@ -1,0 +1,5 @@
+gorev,model,oof_f1,oof_auc,oof_bacc,test_f1,test_auc,test_bacc
+scn_cad,MTL3D_DualScale_FiLM,0.8746,0.9462,0.8863,,,
+smci_pmci,MTL3D_DualScale_FiLM_ZeroShot,0.7015,0.7464,0.7016,0.6779,0.6884,0.68
+smci_pmci,MTL3D_DualScale_FiLM,0.6854,0.7386,0.6885,0.67,0.7072,0.67
+uc_sinif,MTL3D_DualScale_FiLM,0.5986,0.7279,0.6095,0.59,0.7653,0.5967
