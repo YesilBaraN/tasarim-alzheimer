@@ -1,0 +1,5 @@
+gorev,model,oof_f1,oof_auc,oof_bacc,test_f1,test_auc,test_bacc
+scn_cad,ConvNeXt25D_MTLPlus_FiLM,0.8833,0.9496,0.8914,,,
+smci_pmci,ConvNeXt25D_MTLPlus_FiLM_ZeroShot,0.7254,0.776,0.7258,0.7093,0.74,0.71
+smci_pmci,ConvNeXt25D_MTLPlus_FiLM,0.6916,0.7477,0.6927,0.6847,0.7336,0.69
+uc_sinif,ConvNeXt25D_MTLPlus_FiLM,0.5789,0.7351,0.5803,0.5748,0.7718,0.5833

@@ -1,0 +1,20 @@
+{
+  "scn_cad": {
+    "OOF_sCN_ort_yil": -0.01,
+    "OOF_cAD_ort_yil": 4.68
+  },
+  "uc_sinif": {
+    "OOF_CN_ort_yil": 0.0,
+    "Test_CN_ort_yil": 0.04,
+    "OOF_MCI_ort_yil": 2.13,
+    "Test_MCI_ort_yil": 1.52,
+    "OOF_AD_ort_yil": 4.38,
+    "Test_AD_ort_yil": 4.68
+  },
+  "smci_pmci": {
+    "OOF_sMCI_ort_yil": 1.38,
+    "Test_sMCI_ort_yil": 2.17,
+    "OOF_pMCI_ort_yil": 3.61,
+    "Test_pMCI_ort_yil": 4.39
+  }
+}

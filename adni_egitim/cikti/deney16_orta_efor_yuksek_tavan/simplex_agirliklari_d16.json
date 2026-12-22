@@ -1,0 +1,29 @@
+{
+  "smci_pmci_new": {
+    "D16_MTL3D_DualScale_FiLM": 0.1299,
+    "D16_ConvNeXt_MTLPlus_FiLM": 0.3014,
+    "D16_MTL3D_FiLM_ZeroShot": 0.0122,
+    "D16_ConvNeXt_MTLPlus_ZeroShot": 0.5565
+  },
+  "smci_pmci_super": {
+    "D16_MTL3D_DualScale_FiLM": 0.0252,
+    "D16_ConvNeXt_MTLPlus_FiLM": 0.1813,
+    "D16_MTL3D_FiLM_ZeroShot": 0.0018,
+    "D16_ConvNeXt_MTLPlus_ZeroShot": 0.3204,
+    "D15_ConvNeXt_TTA": 0.0199,
+    "D15_MedNet3D_TTA": 0.1602,
+    "D15_ConvNeXt_ZS": 0.0527,
+    "D15_VBM_V3_ZS": 0.2384
+  },
+  "uc_sinif_new": {
+    "D16_MTL3D_DualScale_FiLM": 0.7235,
+    "D16_ConvNeXt_MTLPlus_FiLM": 0.2765
+  },
+  "uc_sinif_super": {
+    "D16_MTL3D_DualScale_FiLM": 0.481,
+    "D16_ConvNeXt_MTLPlus_FiLM": 0.0808,
+    "D15_ConvNeXt_TTA": 0.1983,
+    "D15_MedNet3D_TTA": 0.0048,
+    "D15_VBM_V3": 0.2351
+  }
+}

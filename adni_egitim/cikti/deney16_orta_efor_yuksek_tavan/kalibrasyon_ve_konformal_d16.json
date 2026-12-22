@@ -1,0 +1,572 @@
+[
+  {
+    "gorev": "smci_pmci",
+    "model": "D16_T0_NewArch_FiLM_Blend",
+    "T_opt": 1.0436,
+    "ece_oncesi": 0.1184,
+    "ece_sonrasi": 0.1206,
+    "brier_oncesi": 0.4099,
+    "brier_sonrasi": 0.409,
+    "nll_oncesi": 0.6031,
+    "nll_sonrasi": 0.6013,
+    "guven_dogru": 0.7336,
+    "guven_yanlis": 0.7072,
+    "konformal_alpha010": {
+      "q_hat": 0.7191,
+      "deneysel_kapsama": 0.87,
+      "ort_set_boyutu": 1.4,
+      "tekil_karar_orani": 0.6,
+      "tekil_karar_dogruluk": 0.7833
+    },
+    "secici_cekimserlik": {
+      "cov_100": {
+        "esik": 0.0,
+        "gercek_kapsama": 1.0,
+        "test_f1": 0.7093,
+        "test_bacc": 0.71,
+        "test_acc": 0.71
+      },
+      "cov_90": {
+        "esik": 0.5447,
+        "gercek_kapsama": 0.96,
+        "test_f1": 0.718,
+        "test_bacc": 0.7188,
+        "test_acc": 0.7188
+      },
+      "cov_85": {
+        "esik": 0.57,
+        "gercek_kapsama": 0.94,
+        "test_f1": 0.7229,
+        "test_bacc": 0.7234,
+        "test_acc": 0.7234
+      },
+      "cov_80": {
+        "esik": 0.59,
+        "gercek_kapsama": 0.89,
+        "test_f1": 0.7185,
+        "test_bacc": 0.7187,
+        "test_acc": 0.7191
+      },
+      "cov_75": {
+        "esik": 0.6099,
+        "gercek_kapsama": 0.85,
+        "test_f1": 0.7057,
+        "test_bacc": 0.7063,
+        "test_acc": 0.7059
+      }
+    }
+  },
+  {
+    "gorev": "smci_pmci",
+    "model": "D16_T0_SuperMRI_LogitBlend",
+    "T_opt": 1.0696,
+    "ece_oncesi": 0.0934,
+    "ece_sonrasi": 0.0641,
+    "brier_oncesi": 0.4176,
+    "brier_sonrasi": 0.4157,
+    "nll_oncesi": 0.6104,
+    "nll_sonrasi": 0.607,
+    "guven_dogru": 0.7246,
+    "guven_yanlis": 0.715,
+    "konformal_alpha010": {
+      "q_hat": 0.7101,
+      "deneysel_kapsama": 0.86,
+      "ort_set_boyutu": 1.44,
+      "tekil_karar_orani": 0.56,
+      "tekil_karar_dogruluk": 0.75
+    },
+    "secici_cekimserlik": {
+      "cov_100": {
+        "esik": 0.0,
+        "gercek_kapsama": 1.0,
+        "test_f1": 0.719,
+        "test_bacc": 0.72,
+        "test_acc": 0.72
+      },
+      "cov_90": {
+        "esik": 0.5387,
+        "gercek_kapsama": 0.96,
+        "test_f1": 0.7082,
+        "test_bacc": 0.7104,
+        "test_acc": 0.7083
+      },
+      "cov_85": {
+        "esik": 0.5551,
+        "gercek_kapsama": 0.92,
+        "test_f1": 0.6957,
+        "test_bacc": 0.6986,
+        "test_acc": 0.6957
+      },
+      "cov_80": {
+        "esik": 0.5822,
+        "gercek_kapsama": 0.87,
+        "test_f1": 0.7011,
+        "test_bacc": 0.7028,
+        "test_acc": 0.7011
+      },
+      "cov_75": {
+        "esik": 0.6024,
+        "gercek_kapsama": 0.84,
+        "test_f1": 0.7143,
+        "test_bacc": 0.7147,
+        "test_acc": 0.7143
+      }
+    }
+  },
+  {
+    "gorev": "smci_pmci",
+    "model": "D16_TB_Bayesyen_SuperMRI_ATN",
+    "T_opt": 1.1277,
+    "ece_oncesi": 0.1014,
+    "ece_sonrasi": 0.0889,
+    "brier_oncesi": 0.3901,
+    "brier_sonrasi": 0.3877,
+    "nll_oncesi": 0.6075,
+    "nll_sonrasi": 0.594,
+    "guven_dogru": 0.7757,
+    "guven_yanlis": 0.724,
+    "konformal_alpha010": {
+      "q_hat": 0.7091,
+      "deneysel_kapsama": 0.86,
+      "ort_set_boyutu": 1.3,
+      "tekil_karar_orani": 0.7,
+      "tekil_karar_dogruluk": 0.8
+    },
+    "secici_cekimserlik": {
+      "cov_100": {
+        "esik": 0.0,
+        "gercek_kapsama": 1.0,
+        "test_f1": 0.7293,
+        "test_bacc": 0.73,
+        "test_acc": 0.73
+      },
+      "cov_90": {
+        "esik": 0.5576,
+        "gercek_kapsama": 0.9,
+        "test_f1": 0.7666,
+        "test_bacc": 0.7668,
+        "test_acc": 0.7667
+      },
+      "cov_85": {
+        "esik": 0.5902,
+        "gercek_kapsama": 0.85,
+        "test_f1": 0.7765,
+        "test_bacc": 0.7766,
+        "test_acc": 0.7765
+      },
+      "cov_80": {
+        "esik": 0.6106,
+        "gercek_kapsama": 0.83,
+        "test_f1": 0.771,
+        "test_bacc": 0.7712,
+        "test_acc": 0.7711
+      },
+      "cov_75": {
+        "esik": 0.6414,
+        "gercek_kapsama": 0.82,
+        "test_f1": 0.7683,
+        "test_bacc": 0.7685,
+        "test_acc": 0.7683
+      }
+    }
+  },
+  {
+    "gorev": "smci_pmci",
+    "model": "D16_K2_plus_ATN_Daireselliksiz",
+    "T_opt": 1.0339,
+    "ece_oncesi": 0.0876,
+    "ece_sonrasi": 0.0801,
+    "brier_oncesi": 0.3407,
+    "brier_sonrasi": 0.3407,
+    "nll_oncesi": 0.5204,
+    "nll_sonrasi": 0.5199,
+    "guven_dogru": 0.779,
+    "guven_yanlis": 0.6872,
+    "konformal_alpha010": {
+      "q_hat": 0.7219,
+      "deneysel_kapsama": 0.89,
+      "ort_set_boyutu": 1.38,
+      "tekil_karar_orani": 0.62,
+      "tekil_karar_dogruluk": 0.8226
+    },
+    "secici_cekimserlik": {
+      "cov_100": {
+        "esik": 0.0,
+        "gercek_kapsama": 1.0,
+        "test_f1": 0.7488,
+        "test_bacc": 0.75,
+        "test_acc": 0.75
+      },
+      "cov_90": {
+        "esik": 0.5674,
+        "gercek_kapsama": 0.87,
+        "test_f1": 0.8045,
+        "test_bacc": 0.805,
+        "test_acc": 0.8046
+      },
+      "cov_85": {
+        "esik": 0.6051,
+        "gercek_kapsama": 0.83,
+        "test_f1": 0.8072,
+        "test_bacc": 0.8087,
+        "test_acc": 0.8072
+      },
+      "cov_80": {
+        "esik": 0.6367,
+        "gercek_kapsama": 0.78,
+        "test_f1": 0.7949,
+        "test_bacc": 0.797,
+        "test_acc": 0.7949
+      },
+      "cov_75": {
+        "esik": 0.6623,
+        "gercek_kapsama": 0.73,
+        "test_f1": 0.8082,
+        "test_bacc": 0.8102,
+        "test_acc": 0.8082
+      }
+    }
+  },
+  {
+    "gorev": "smci_pmci",
+    "model": "D16_K4_Tam_Multimodal",
+    "T_opt": 1.027,
+    "ece_oncesi": 0.04,
+    "ece_sonrasi": 0.034,
+    "brier_oncesi": 0.3365,
+    "brier_sonrasi": 0.3364,
+    "nll_oncesi": 0.5164,
+    "nll_sonrasi": 0.5158,
+    "guven_dogru": 0.7882,
+    "guven_yanlis": 0.6898,
+    "konformal_alpha010": {
+      "q_hat": 0.7184,
+      "deneysel_kapsama": 0.89,
+      "ort_set_boyutu": 1.33,
+      "tekil_karar_orani": 0.67,
+      "tekil_karar_dogruluk": 0.8358
+    },
+    "secici_cekimserlik": {
+      "cov_100": {
+        "esik": 0.0,
+        "gercek_kapsama": 1.0,
+        "test_f1": 0.74,
+        "test_bacc": 0.74,
+        "test_acc": 0.74
+      },
+      "cov_90": {
+        "esik": 0.582,
+        "gercek_kapsama": 0.89,
+        "test_f1": 0.7753,
+        "test_bacc": 0.7755,
+        "test_acc": 0.7753
+      },
+      "cov_85": {
+        "esik": 0.6042,
+        "gercek_kapsama": 0.85,
+        "test_f1": 0.8,
+        "test_bacc": 0.801,
+        "test_acc": 0.8
+      },
+      "cov_80": {
+        "esik": 0.6412,
+        "gercek_kapsama": 0.78,
+        "test_f1": 0.8204,
+        "test_bacc": 0.8205,
+        "test_acc": 0.8205
+      },
+      "cov_75": {
+        "esik": 0.6773,
+        "gercek_kapsama": 0.72,
+        "test_f1": 0.8472,
+        "test_bacc": 0.8472,
+        "test_acc": 0.8472
+      }
+    }
+  },
+  {
+    "gorev": "uc_sinif",
+    "model": "D16_T0_NewArch_FiLM_Blend",
+    "T_opt": 1.0623,
+    "ece_oncesi": 0.0278,
+    "ece_sonrasi": 0.0373,
+    "brier_oncesi": 0.5102,
+    "brier_sonrasi": 0.5106,
+    "nll_oncesi": 0.8306,
+    "nll_sonrasi": 0.8317,
+    "guven_dogru": 0.6026,
+    "guven_yanlis": 0.5481,
+    "konformal_alpha010": {
+      "q_hat": 0.7331,
+      "deneysel_kapsama": 0.8933,
+      "ort_set_boyutu": 1.873,
+      "tekil_karar_orani": 0.1533,
+      "tekil_karar_dogruluk": 0.7391
+    },
+    "secici_cekimserlik": {
+      "cov_100": {
+        "esik": 0.0,
+        "gercek_kapsama": 1.0,
+        "test_f1": 0.5773,
+        "test_bacc": 0.6,
+        "test_acc": 0.6
+      },
+      "cov_90": {
+        "esik": 0.4523,
+        "gercek_kapsama": 0.84,
+        "test_f1": 0.5553,
+        "test_bacc": 0.6121,
+        "test_acc": 0.627
+      },
+      "cov_85": {
+        "esik": 0.4636,
+        "gercek_kapsama": 0.7733,
+        "test_f1": 0.5409,
+        "test_bacc": 0.6186,
+        "test_acc": 0.6422
+      },
+      "cov_80": {
+        "esik": 0.4745,
+        "gercek_kapsama": 0.72,
+        "test_f1": 0.5332,
+        "test_bacc": 0.6235,
+        "test_acc": 0.6528
+      },
+      "cov_75": {
+        "esik": 0.489,
+        "gercek_kapsama": 0.68,
+        "test_f1": 0.5186,
+        "test_bacc": 0.6232,
+        "test_acc": 0.6618
+      }
+    }
+  },
+  {
+    "gorev": "uc_sinif",
+    "model": "D16_T0_SuperMRI_LogitBlend",
+    "T_opt": 1.0353,
+    "ece_oncesi": 0.0359,
+    "ece_sonrasi": 0.03,
+    "brier_oncesi": 0.5144,
+    "brier_sonrasi": 0.5145,
+    "nll_oncesi": 0.8388,
+    "nll_sonrasi": 0.8388,
+    "guven_dogru": 0.6157,
+    "guven_yanlis": 0.55,
+    "konformal_alpha010": {
+      "q_hat": 0.7348,
+      "deneysel_kapsama": 0.8733,
+      "ort_set_boyutu": 1.833,
+      "tekil_karar_orani": 0.1767,
+      "tekil_karar_dogruluk": 0.7358
+    },
+    "secici_cekimserlik": {
+      "cov_100": {
+        "esik": 0.0,
+        "gercek_kapsama": 1.0,
+        "test_f1": 0.5581,
+        "test_bacc": 0.5767,
+        "test_acc": 0.5767
+      },
+      "cov_90": {
+        "esik": 0.4588,
+        "gercek_kapsama": 0.8467,
+        "test_f1": 0.5614,
+        "test_bacc": 0.6035,
+        "test_acc": 0.6102
+      },
+      "cov_85": {
+        "esik": 0.4722,
+        "gercek_kapsama": 0.7833,
+        "test_f1": 0.545,
+        "test_bacc": 0.6058,
+        "test_acc": 0.6255
+      },
+      "cov_80": {
+        "esik": 0.4837,
+        "gercek_kapsama": 0.74,
+        "test_f1": 0.5401,
+        "test_bacc": 0.6156,
+        "test_acc": 0.6441
+      },
+      "cov_75": {
+        "esik": 0.4967,
+        "gercek_kapsama": 0.6867,
+        "test_f1": 0.5154,
+        "test_bacc": 0.6146,
+        "test_acc": 0.6553
+      }
+    }
+  },
+  {
+    "gorev": "uc_sinif",
+    "model": "D16_TB_Bayesyen_SuperMRI_ATN",
+    "T_opt": 1.1632,
+    "ece_oncesi": 0.0242,
+    "ece_sonrasi": 0.0274,
+    "brier_oncesi": 0.4805,
+    "brier_sonrasi": 0.4815,
+    "nll_oncesi": 0.7772,
+    "nll_sonrasi": 0.7802,
+    "guven_dogru": 0.6279,
+    "guven_yanlis": 0.5548,
+    "konformal_alpha010": {
+      "q_hat": 0.7551,
+      "deneysel_kapsama": 0.9233,
+      "ort_set_boyutu": 1.83,
+      "tekil_karar_orani": 0.1833,
+      "tekil_karar_dogruluk": 0.8727
+    },
+    "secici_cekimserlik": {
+      "cov_100": {
+        "esik": 0.0,
+        "gercek_kapsama": 1.0,
+        "test_f1": 0.6035,
+        "test_bacc": 0.6133,
+        "test_acc": 0.6133
+      },
+      "cov_90": {
+        "esik": 0.4734,
+        "gercek_kapsama": 0.84,
+        "test_f1": 0.6092,
+        "test_bacc": 0.6386,
+        "test_acc": 0.6508
+      },
+      "cov_85": {
+        "esik": 0.4851,
+        "gercek_kapsama": 0.7933,
+        "test_f1": 0.5991,
+        "test_bacc": 0.6345,
+        "test_acc": 0.6555
+      },
+      "cov_80": {
+        "esik": 0.4983,
+        "gercek_kapsama": 0.7567,
+        "test_f1": 0.5962,
+        "test_bacc": 0.6346,
+        "test_acc": 0.6652
+      },
+      "cov_75": {
+        "esik": 0.5137,
+        "gercek_kapsama": 0.7067,
+        "test_f1": 0.5924,
+        "test_bacc": 0.6419,
+        "test_acc": 0.6698
+      }
+    }
+  },
+  {
+    "gorev": "uc_sinif",
+    "model": "D16_K2_plus_ATN_Daireselliksiz",
+    "T_opt": 0.9559,
+    "ece_oncesi": 0.0373,
+    "ece_sonrasi": 0.0476,
+    "brier_oncesi": 0.2309,
+    "brier_sonrasi": 0.2308,
+    "nll_oncesi": 0.3874,
+    "nll_sonrasi": 0.3872,
+    "guven_dogru": 0.8641,
+    "guven_yanlis": 0.685,
+    "konformal_alpha010": {
+      "q_hat": 0.6854,
+      "deneysel_kapsama": 0.91,
+      "ort_set_boyutu": 1.2,
+      "tekil_karar_orani": 0.8,
+      "tekil_karar_dogruluk": 0.9
+    },
+    "secici_cekimserlik": {
+      "cov_100": {
+        "esik": 0.0,
+        "gercek_kapsama": 1.0,
+        "test_f1": 0.8439,
+        "test_bacc": 0.8433,
+        "test_acc": 0.8433
+      },
+      "cov_90": {
+        "esik": 0.5884,
+        "gercek_kapsama": 0.85,
+        "test_f1": 0.8901,
+        "test_bacc": 0.8898,
+        "test_acc": 0.8902
+      },
+      "cov_85": {
+        "esik": 0.6325,
+        "gercek_kapsama": 0.8233,
+        "test_f1": 0.9026,
+        "test_bacc": 0.9027,
+        "test_acc": 0.9028
+      },
+      "cov_80": {
+        "esik": 0.6899,
+        "gercek_kapsama": 0.7733,
+        "test_f1": 0.9095,
+        "test_bacc": 0.9098,
+        "test_acc": 0.9095
+      },
+      "cov_75": {
+        "esik": 0.7374,
+        "gercek_kapsama": 0.7467,
+        "test_f1": 0.9144,
+        "test_bacc": 0.9145,
+        "test_acc": 0.9152
+      }
+    }
+  },
+  {
+    "gorev": "uc_sinif",
+    "model": "D16_K4_Tam_Multimodal",
+    "T_opt": 0.9524,
+    "ece_oncesi": 0.0282,
+    "ece_sonrasi": 0.0363,
+    "brier_oncesi": 0.1734,
+    "brier_sonrasi": 0.1743,
+    "nll_oncesi": 0.2803,
+    "nll_sonrasi": 0.2812,
+    "guven_dogru": 0.9228,
+    "guven_yanlis": 0.6997,
+    "konformal_alpha010": {
+      "q_hat": 0.5131,
+      "deneysel_kapsama": 0.88,
+      "ort_set_boyutu": 1.003,
+      "tekil_karar_orani": 0.9967,
+      "tekil_karar_dogruluk": 0.8796
+    },
+    "secici_cekimserlik": {
+      "cov_100": {
+        "esik": 0.0,
+        "gercek_kapsama": 1.0,
+        "test_f1": 0.8769,
+        "test_bacc": 0.8767,
+        "test_acc": 0.8767
+      },
+      "cov_90": {
+        "esik": 0.6783,
+        "gercek_kapsama": 0.8567,
+        "test_f1": 0.9297,
+        "test_bacc": 0.9296,
+        "test_acc": 0.93
+      },
+      "cov_85": {
+        "esik": 0.7616,
+        "gercek_kapsama": 0.8033,
+        "test_f1": 0.9452,
+        "test_bacc": 0.9448,
+        "test_acc": 0.9461
+      },
+      "cov_80": {
+        "esik": 0.8395,
+        "gercek_kapsama": 0.7533,
+        "test_f1": 0.9684,
+        "test_bacc": 0.9684,
+        "test_acc": 0.969
+      },
+      "cov_75": {
+        "esik": 0.8931,
+        "gercek_kapsama": 0.7167,
+        "test_f1": 0.971,
+        "test_bacc": 0.9708,
+        "test_acc": 0.9721
+      }
+    }
+  }
+]
